@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>JWT Авторизация - Тестер API</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .token-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .token-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .token-header h3 {
+            margin: 0;
+            color: #333;
+        }
+        .token-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+            background-color: #f5f5f5;
+        }
+        .token-status {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .status-valid {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-invalid {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .clear-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .clear-btn:hover {
+            background: #c82333;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .card h3 {
+            margin: 0 0 15px 0;
+            color: #333;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+        .card h3 i {
+            margin-right: 8px;
+        }
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 120px;
+            margin-bottom: 15px;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #5a67d8;
+        }
+        button.danger {
+            background: #f56565;
+        }
+        button.danger:hover {
+            background: #e53e3e;
+        }
+        button.success {
+            background: #48bb78;
+        }
+        button.success:hover {
+            background: #38a169;
+        }
+        .get-buttons {
+            display: grid;
+            gap: 10px;
+        }
+        .get-buttons button {
+            background: #4299e1;
+        }
+        .get-buttons button:hover {
+            background: #3182ce;
+        }
+        .result {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .result h3 {
+            margin: 0 0 15px 0;
+            color: #333;
+        }
+        .result pre {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 14px;
+            margin: 0;
+            white-space: pre-wrap;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .note {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .token-display {
+            word-break: break-all;
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            margin-top: 10px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 JWT Авторизация - Тестирование API</h1>
+
+        <!-- Панель с токеном -->
+        <div class="token-panel">
+            <div class="token-header">
+                <h3>🔑 Текущий JWT токен:</h3>
+                <input type="text" id="tokenInput" class="token-input" placeholder="Токен появится после логина..." readonly>
+                <span id="tokenStatus" class="token-status status-invalid">⛔ Токен отсутствует</span>
+                <button class="clear-btn" onclick="clearToken()">Очистить токен</button>
+            </div>
+            <div id="tokenDisplay" class="token-display"></div>
+            <div class="note" id="tokenNote">
+                ℹ️ Сначала выполните вход (логин), токен автоматически подставится сюда
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- Регистрация -->
+            <div class="card">
+                <h3><i>📝</i> Регистрация</h3>
+                <textarea id="registerData">{
+    "email": "user@example.com",
+    "password": "123456",
+    "name": "Тестовый пользователь"
+}</textarea>
+                <button class="success" onclick="testRegister()">📝 Зарегистрироваться</button>
+            </div>
+
+            <!-- Логин -->
+            <div class="card">
+                <h3><i>🔑</i> Вход в систему</h3>
+                <textarea id="loginData">{
+    "email": "user@example.com",
+    "password": "123456"
+}</textarea>
+                <button class="success" onclick="testLogin()">🔑 Войти</button>
+            </div>
+
+            <!-- Создание задачи (защищено) -->
+            <div class="card">
+                <h3><i>➕</i> Создать задачу (POST)</h3>
+                <textarea id="createTaskData">{
+    "title": "Задача с JWT",
+    "description": "Это защищенная задача",
+    "priority": "high",
+    "category": "work"
+}</textarea>
+                <button onclick="testCreateTask()">➕ Создать с токеном</button>
+            </div>
+
+            <!-- Обновление задачи (защищено) -->
+            <div class="card">
+                <h3><i>✏️</i> Обновить задачу (PUT /tasks/1)</h3>
+                <textarea id="updateTaskData">{
+    "title": "Обновленная задача",
+    "priority": "medium"
+}</textarea>
+                <button onclick="testUpdateTask()">✏️ Обновить с токеном</button>
+            </div>
+
+            <!-- Удаление задачи (защищено) -->
+            <div class="card">
+                <h3><i>🗑️</i> Удалить задачу (DELETE /tasks/1)</h3>
+                <textarea id="deleteTaskData" readonly>ID задачи: 1</textarea>
+                <button class="danger" onclick="testDeleteTask()">🗑️ Удалить с токеном</button>
+            </div>
+
+            <!-- GET запросы (публичные) -->
+            <div class="card">
+                <h3><i>📋</i> Публичные GET запросы</h3>
+                <div class="get-buttons">
+                    <button onclick="testGetTasks()">📋 Все задачи</button>
+                    <button onclick="testGetTaskById()">🔍 Задачу ID=1</button>
+                    <button onclick="testGetStats()">📊 Статистику</button>
+                </div>
+                <div class="note" style="margin-top: 15px;">
+                    ℹ️ GET запросы работают без токена
+                </div>
+            </div>
+        </div>
+
+        <!-- Результаты -->
+        <div class="result" id="result">
+            <h3>📋 Результат выполнения</h3>
+            <div id="resultContent">👆 Нажмите на любую кнопку, результат появится здесь</div>
+        </div>
+    </div>
+
+    <script>
+        // Сохраняем токен
+        let currentToken = '';
+
+        function updateTokenDisplay() {
+            const tokenInput = document.getElementById('tokenInput');
+            const tokenStatus = document.getElementById('tokenStatus');
+            const tokenNote = document.getElementById('tokenNote');
+            const tokenDisplay = document.getElementById('tokenDisplay');
+            
+            if (currentToken && currentToken.length > 0) {
+                tokenInput.value = 'Токен сохранен';
+                tokenStatus.className = 'token-status status-valid';
+                tokenStatus.innerHTML = '✅ Токен активен';
+                tokenNote.innerHTML = '✅ Токен сохранен, можно использовать защищенные запросы';
+                tokenDisplay.innerHTML = '🔑 ' + currentToken;
+            } else {
+                tokenInput.value = '';
+                tokenStatus.className = 'token-status status-invalid';
+                tokenStatus.innerHTML = '⛔ Токен отсутствует';
+                tokenNote.innerHTML = 'ℹ️ Выполните логин для получения токена';
+                tokenDisplay.innerHTML = '';
+            }
+        }
+
+        function clearToken() {
+            currentToken = '';
+            localStorage.removeItem('jwt_token');
+            updateTokenDisplay();
+            showResult('Токен очищен', '✅ Токен успешно удален');
+        }
+
+        // Сохраняем токен в localStorage
+        function saveToken(token) {
+            currentToken = token;
+            localStorage.setItem('jwt_token', token);
+            updateTokenDisplay();
+        }
+
+        // Загружаем токен при старте
+        function loadToken() {
+            const savedToken = localStorage.getItem('jwt_token');
+            if (savedToken) {
+                currentToken = savedToken;
+                updateTokenDisplay();
+            }
+        }
+
+        // Универсальная функция для запросов
+        async function makeRequest(url, method, body = null, useToken = false) {
+            const headers = {
+                'Content-Type': 'application/json'
+            };
+
+            if (useToken) {
+                if (!currentToken) {
+                    throw new Error('Токен отсутствует! Сначала выполните вход.');
+                }
+                headers['Authorization'] = 'Bearer ' + currentToken;
+                console.log('Отправляю токен:', currentToken); // Для отладки
+            }
+
+            const options = {
+                method: method,
+                headers: headers,
+                mode: 'cors'
+            };
+
+            if (body) {
+                options.body = body;
+            }
+
+            console.log('Запрос:', options); // Для отладки
+
+            const response = await fetch(url, options);
+            
+            let data;
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+                data = await response.json();
+            } else {
+                data = await response.text();
+            }
+
+            return {
+                status: response.status,
+                statusText: response.statusText,
+                data: data
+            };
+        }
+
+        function showResult(message, data) {
+            const resultDiv = document.getElementById('resultContent');
+            let content = '';
+            
+            if (typeof message === 'string') {
+                content += message + '\n\n';
+            }
+            
+            if (data) {
+                if (typeof data === 'string') {
+                    content += data;
+                } else {
+                    content += JSON.stringify(data, null, 2);
+                }
+            }
+            
+            resultDiv.innerHTML = `<pre>${content}</pre>`;
+        }
+
+        // Тест регистрации
+        async function testRegister() {
+            try {
+                const body = document.getElementById('registerData').value;
+                showResult('⏳ Отправка запроса на регистрацию...', '');
+                
+                const result = await makeRequest('http://localhost:5000/api/auth/register', 'POST', body, false);
+                
+                let message = `📝 РЕГИСТРАЦИЯ\nСтатус: ${result.status} ${result.statusText}\n\n`;
+                
+                if (result.status === 201 || result.status === 200) {
+                    message += '✅ Успешная регистрация!\n\n';
+                } else {
+                    message += '❌ Ошибка регистрации\n\n';
+                }
+                
+                showResult(message, result.data);
+            } catch (error) {
+                showResult('❌ Ошибка: ' + error.message, '');
+            }
+        }
+
+        // Тест логина - ИСПРАВЛЕН!
+        async function testLogin() {
+            try {
+                const body = document.getElementById('loginData').value;
+                showResult('⏳ Отправка запроса на вход...', '');
+                
+                const result = await makeRequest('http://localhost:5000/api/auth/login', 'POST', body, false);
+                
+                let message = `🔑 ВХОД В СИСТЕМУ\nСтатус: ${result.status} ${result.statusText}\n\n`;
+                
+                if (result.status === 200) {
+                    message += '✅ Успешный вход!\n';
+                    
+                    // ВАЖНО: токен лежит в result.data.data.token (два раза data!)
+                    if (result.data && result.data.data && result.data.data.token) {
+                        const token = result.data.data.token;
+                        saveToken(token);
+                        message += `\n🔑 Токен сохранен!\n`;
+                        message += `📧 Email: ${result.data.data.email || 'не указан'}\n`;
+                        message += `⏰ Истекает: ${result.data.data.expiresat || 'не указано'}\n`;
+                    } else {
+                        message += '\n⚠️ Не удалось найти токен в ответе!\n';
+                        message += JSON.stringify(result.data, null, 2);
+                    }
+                } else {
+                    message += '❌ Ошибка входа\n';
+                }
+                
+                showResult(message, result.data);
+            } catch (error) {
+                showResult('❌ Ошибка: ' + error.message, '');
+            }
+        }
+
+        // Тест создания задачи (требует токен)
+        async function testCreateTask() {
+            try {
+                const body = document.getElementById('createTaskData').value;
+                showResult('⏳ Создание задачи (требуется токен)...', '');
+                
+                const result = await makeRequest('http://localhost:5000/api/tasks', 'POST', body, true);
+                
+                let message = `➕ СОЗДАНИЕ ЗАДАЧИ\nСтатус: ${result.status} ${result.statusText}\n\n`;
+                
+                if (result.status === 201) {
+                    message += '✅ Задача успешно создана!\n';
+                } else if (result.status === 401) {
+                    message += '❌ Ошибка авторизации! Токен недействителен.\n';
+                } else {
+                    message += '❌ Ошибка при создании задачи\n';
+                }
+                
+                showResult(message, result.data);
+            } catch (error) {
+                let message = '❌ Ошибка: ' + error.message;
+                showResult(message, '');
+            }
+        }
+
+        // Тест обновления задачи
+        async function testUpdateTask() {
+            try {
+                const body = document.getElementById('updateTaskData').value;
+                showResult('⏳ Обновление задачи (требуется токен)...', '');
+                
+                const result = await makeRequest('http://localhost:5000/api/tasks/1', 'PUT', body, true);
+                
+                let message = `✏️ ОБНОВЛЕНИЕ ЗАДАЧИ\nСтатус: ${result.status} ${result.statusText}\n\n`;
+                
+                if (result.status === 200) {
+                    message += '✅ Задача успешно обновлена!\n';
+                } else if (result.status === 401) {
+                    message += '❌ Ошибка авторизации! Токен недействителен.\n';
+                } else if (result.status === 404) {
+                    message += '❌ Задача не найдена\n';
+                } else {
+                    message += '❌ Ошибка при обновлении задачи\n';
+                }
+                
+                showResult(message, result.data);
+            } catch (error) {
+                let message = '❌ Ошибка: ' + error.message;
+                showResult(message, '');
+            }
+        }
+
+        // Тест удаления задачи
+        async function testDeleteTask() {
+            try {
+                showResult('⏳ Удаление задачи (требуется токен)...', '');
+                
+                const result = await makeRequest('http://localhost:5000/api/tasks/1', 'DELETE', null, true);
+                
+                let message = `🗑️ УДАЛЕНИЕ ЗАДАЧИ\nСтатус: ${result.status} ${result.statusText}\n\n`;
+                
+                if (result.status === 200) {
+                    message += '✅ Задача успешно удалена!\n';
+                } else if (result.status === 401) {
+                    message += '❌ Ошибка авторизации! Токен недействителен.\n';
+                } else if (result.status === 404) {
+                    message += '❌ Задача не найдена\n';
+                } else {
+                    message += '❌ Ошибка при удалении задачи\n';
+                }
+                
+                showResult(message, result.data);
+            } catch (error) {
+                let message = '❌ Ошибка: ' + error.message;
+                showResult(message, '');
+            }
+        }
+
+        // GET запросы
+        async function testGetTasks() {
+            try {
+                const result = await makeRequest('http://localhost:5000/api/tasks', 'GET', null, false);
+                let message = `📋 ВСЕ ЗАДАЧИ\nСтатус: ${result.status} ${result.statusText}\n\n`;
+                showResult(message, result.data);
+            } catch (error) {
+                showResult('❌ Ошибка: ' + error.message, '');
+            }
+        }
+
+        async function testGetTaskById() {
+            try {
+                const result = await makeRequest('http://localhost:5000/api/tasks/1', 'GET', null, false);
+                let message = `🔍 ЗАДАЧА ID=1\nСтатус: ${result.status} ${result.statusText}\n\n`;
+                showResult(message, result.data);
+            } catch (error) {
+                showResult('❌ Ошибка: ' + error.message, '');
+            }
+        }
+
+        async function testGetStats() {
+            try {
+                const result = await makeRequest('http://localhost:5000/api/tasks/stats', 'GET', null, false);
+                let message = `📊 СТАТИСТИКА\nСтатус: ${result.status} ${result.statusText}\n\n`;
+                showResult(message, result.data);
+            } catch (error) {
+                showResult('❌ Ошибка: ' + error.message, '');
+            }
+        }
+
+        // Загружаем сохраненный токен при старте
+        loadToken();
+        updateTokenDisplay();
+    </script>
+</body>
+</html>
